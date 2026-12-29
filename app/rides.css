@@ -1,0 +1,34 @@
+/* Taxis and lifts (rides*.js): the panel with the goals, the prompt, the curtain of a long trip. Paper and ink like the rest of the map. */
+.rides-bar { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; gap: 10px; pointer-events: auto; z-index: 6; }
+.rides-bar:empty { display: none; }
+.rides-bar .talk-ask { position: static; transform: none; white-space: nowrap; margin: 0; }
+.rides-panel { width: min(560px, calc(100vw - 24px)); max-height: min(78dvh, 720px); padding: 18px 20px 16px; border: 0; color: var(--ink); background: var(--grain), var(--panel); box-shadow: var(--rule), var(--lift); border-radius: 4px; font-family: var(--font); overflow: hidden; }
+.rides-panel[open] { display: flex; flex-direction: column; gap: 10px; }
+.rides-panel::backdrop { background: rgba(40, 28, 14, 0.28); }
+.rides-panel h3 { margin: 0; font: 500 23px/1.2 var(--font); }
+.rides-panel .said { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 15px; }
+.rides-panel input { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 12px; font: 16px var(--font); color: var(--ink); background: rgba(255, 250, 238, 0.6); border: 1px solid rgba(59, 48, 36, 0.35); border-radius: 3px; }
+.rides-ways { flex: none; display: flex; border: 1px solid rgba(59, 48, 36, 0.35); border-radius: 3px; overflow: hidden; }
+.rides-ways button { flex: 1; min-height: 40px; padding: 6px 10px; border: 0; font: 16px/1.2 var(--font); color: var(--ink); background: rgba(255, 250, 238, 0.45); cursor: pointer; }
+.rides-ways button[aria-pressed='true'] { background: var(--vermilion); color: #f6eedc; }
+.rides-ways button:focus-visible { outline: 2px solid var(--vermilion); outline-offset: -4px; }
+.rides-ways button[aria-pressed='true']:focus-visible { outline-color: #f6eedc; }
+.rides-list { overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; flex: 1 1 auto; min-height: 120px; }
+.rides-list h4 { margin: 12px 0 4px; font-variant: small-caps; text-transform: lowercase; font-weight: 500; font-size: 15px; letter-spacing: 0.06em; color: var(--ink-soft); }
+.rides-goal { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; width: 100%; text-align: left; padding: 7px 10px; font: 16px/1.25 var(--font); color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
+.rides-goal small { color: var(--ink-soft); font-size: 13px; }
+.rides-goal b { font-weight: 500; }
+.rides-goal .far, .rides-goal .cost { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rides-goal:hover, .rides-goal:focus-visible { background: rgba(255, 250, 238, 0.9); border-color: var(--vermilion); outline: none; }
+.rides-goal.round { border-color: rgba(59, 48, 36, 0.3); background: rgba(255, 250, 238, 0.5); }
+.rides-foot { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-soft); }
+.rides-foot button { font: 15px var(--font); color: var(--vermilion); background: none; border: 0; padding: 6px 2px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rides-veil { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--grain), var(--paper); color: var(--ink); opacity: 0; pointer-events: none; transition: opacity 0.55s ease; font-family: var(--font); }
+.rides-veil.in { opacity: 1; pointer-events: auto; }
+.rides-card { text-align: center; max-width: min(520px, 90vw); }
+.rides-card canvas { width: min(440px, 84vw); height: auto; display: block; margin: 0 auto 14px; }
+.rides-card h3 { margin: 0 0 4px; font: 500 27px/1.2 var(--font); }
+.rides-card p { margin: 0; font-style: italic; color: var(--ink-soft); font-size: 16px; }
+@media (pointer: coarse) { .rides-bar { bottom: 210px; } .rides-ways button { min-height: 46px; } .rides-goal { padding: 11px 10px; } .rides-panel { max-height: 86dvh; } }
+@media (max-height: 460px) { .rides-panel { padding: 12px 14px; gap: 6px; } .rides-panel .said { display: none; } .rides-card canvas { width: auto; height: 46dvh; } }
+@media (prefers-reduced-motion: reduce) { .rides-veil { transition: none; } }

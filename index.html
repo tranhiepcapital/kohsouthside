@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="vi" data-packed data-build="9d90de8716b2f08a" data-file-packs>
+<head>
+<meta charset="utf-8">
+<script>
+// Must work even when a module or its CDN never arrives.
+(function () {
+  var messages = {
+    api: ['Trình duyệt này thiếu tính năng cần thiết. Hãy cập nhật hoặc thử trình duyệt khác.', 'This browser lacks a required feature. Update it or try another browser.'],
+    worker: ['Trình duyệt không chạy được tác vụ nền của bản đồ. Hãy cập nhật trình duyệt hoặc cho phép tác vụ nền.', 'The map could not start its background workers. Update the browser or allow workers.'],
+    limits: ['Thiết bị không đủ khả năng xử lý hình ảnh của bản đồ. Hãy thử máy khác.', 'The graphics limits on this device are too low for the map. Try another device.'],
+    gl: ['Không mở được WebGL 2. Hãy bật tăng tốc đồ họa hoặc thử thiết bị khác.', 'WebGL 2 could not start. Enable graphics acceleration or try another device.'],
+    gpu: ['Máy này không hỗ trợ cách vẽ bản đồ 3D. Hãy thử thiết bị khác.', 'This graphics device cannot draw the 3D map. Try another device.'],
+    lost: ['Thiết bị đã ngừng vẽ bản đồ. Hãy đóng bớt thẻ rồi tải lại.', 'The map lost its graphics connection. Close other tabs and reload.'],
+    slow: ['Bản đồ tải quá lâu. Bạn có thể chờ thêm hoặc tải lại.', 'The map is taking too long. You can keep waiting or reload.'],
+    load: ['Không tải được bản đồ. Hãy kiểm tra kết nối rồi tải lại.', 'The map could not load. Check your connection and reload.'],
+    part: ['Một phần bản đồ chưa tải được.', 'Part of the map couldn’t load.'],
+    version: ['Đã có bản đồ mới. Hãy tải lại để dùng bản mới.', 'A new map is available. Reload for the latest version.']
+  };
+  var timer, stalled, current, ready = false, partShown = false;
+  function part() {
+    if (partShown || current || navigator.onLine === false || !document.body) return;
+    partShown = true;
+    var line = document.createElement('div');
+    line.id = 'releasePart';
+    line.setAttribute('role', 'status');
+    line.textContent = messages.part[document.documentElement.lang === 'en' ? 1 : 0];
+    line.style.cssText = 'position:fixed;z-index:2147483646;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:4px 9px;border-radius:5px;background:#32291ee6;color:white;font:13px/1.4 system-ui;text-align:center;pointer-events:none';
+    document.body.appendChild(line);
+    setTimeout(function () { line.remove(); }, 12000);
+  }
+  function show(reason, later) {
+    if (!document.body) { setTimeout(function () { show(reason, later); }, 200); return; }
+    if (current === reason || (reason === 'slow' && ready && !later)) return;
+    if (current && current !== 'slow' && reason !== 'lost') return;
+    var line = document.getElementById('releasePart');
+    if (line) line.remove();
+    current = reason;
+    var box = document.getElementById('releaseNotice');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'releaseNotice';
+      box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;z-index:2147483647;top:50%;left:50%;transform:translate(-50%,-50%);width:24em;max-width:90vw;max-height:90vh;overflow:auto;box-sizing:border-box;border:2px solid #7d2a22;border-radius:12px;padding:18px;background:#fff8e7;color:#362919;box-shadow:0 6px 32px #3216;font:16px/1.45 system-ui;text-align:center';
+      document.body.appendChild(box);
+    }
+    box.textContent = '';
+    messages[reason].forEach(function (s, i) {
+      var p = document.createElement('p');
+      p.lang = i ? 'en' : 'vi'; p.textContent = s; p.style.margin = '0 0 12px'; box.appendChild(p);
+    });
+    function button(label, click) {
+      var b = document.createElement('button');
+      b.textContent = label; b.onclick = click;
+      b.style.cssText = 'background:#7d2a22;color:white;font:inherit;padding:10px 13px;margin:3px;border:0;border-radius:8px;cursor:pointer';
+      box.appendChild(b);
+    }
+    function reload(light) {
+      var url = new URL(location.href);
+      url.searchParams.set('retry', Date.now());
+      if (light) {
+        var strong = /^(mid|high|cinematic)$/.test(document.documentElement.getAttribute('data-level') || ''), phone = matchMedia('(pointer: coarse)').matches ||
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        url.searchParams.set('tier', strong && !phone ? 'low' : 'phone'); url.searchParams.set('saving', '1');
+      }
+      location.replace(url.href);
+    }
+    button('Tải lại / Reload', function () { reload(false); });
+    if (!/^(api|gl|gpu|limits|worker|version)$/.test(reason)) button('Bản nhẹ / Low detail', function () { reload(true); });
+  }
+  window.releaseIssue = function (reason) {
+    if (!reason || reason === 'part') return part();
+    show(reason);
+  };
+  window.releaseProgress = function (done) {
+    clearTimeout(stalled);
+    stalled = null;
+    clearTimeout(timer);
+    if (current === 'slow') { document.getElementById('releaseNotice').remove(); current = ''; }
+    if (done) ready = true;
+    else if (!ready) timer = setTimeout(function () { show('slow'); }, 90000);
+  };
+  window.releaseWatch = function (job) {
+    var delayed = setTimeout(function () { show('slow', true); }, 90000);
+    return job.finally(function () {
+      clearTimeout(delayed);
+      if (current === 'slow' && ready) { document.getElementById('releaseNotice').remove(); current = ''; }
+    });
+  };
+  window.releaseProgress();
+  function local(url) { return typeof url === 'string' && url.indexOf(location.origin + '/') === 0; }
+  function startupError(e) {
+    var node = e.target, message = e.message || (e.reason && e.reason.message) || e.reason;
+    if (typeof message === 'string' && message.indexOf('ResizeObserver') === 0) return;
+    if (node && node.rel === 'stylesheet' && local(node.href)) return part();
+    if (ready || stalled != null || (message === 'Script error.' && !e.filename)) return;
+    var script = node && node.tagName === 'SCRIPT' &&
+      (node.type === 'module' || node.type === 'importmap') && (!node.src || local(node.src));
+    if (!script && !local(e.filename)) return;
+    // A later progress report cancels this alarm, even if loading continues for minutes.
+    stalled = setTimeout(function () { if (!ready) show('load'); }, 20000);
+  }
+  window.addEventListener('error', startupError, true);
+  window.addEventListener('unhandledrejection', startupError);
+  var missing = typeof HTMLScriptElement.supports !== 'function' || !HTMLScriptElement.supports('importmap') ||
+    !window.Worker || !window.createImageBitmap || !window.ResizeObserver || !window.PointerEvent ||
+    !window.fetch || !window.TextDecoder || !window.Blob || !Blob.prototype.stream ||
+    !window.ReadableStream || !ReadableStream.prototype.pipeThrough ||
+    !Object.hasOwn || !('inert' in HTMLElement.prototype) || !document.createElement('dialog').showModal;
+  try {
+    new DecompressionStream('deflate');
+    new DecompressionStream('gzip');
+  } catch (error) { missing = true; }
+  window.mapUnavailable = !window.WebGL2RenderingContext || missing;
+  if (window.mapUnavailable) show(!window.WebGL2RenderingContext ? 'gl' : 'api');
+
+  // A sleeping tab may still have old code when it next asks for a worker or data.
+  var build = document.documentElement.getAttribute('data-build'), last = 0;
+  function check() {
+    if (!build || document.hidden || Date.now() - last < 60000) return;
+    last = Date.now();
+    fetch('release.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (v) { if (/^[a-f0-9]{16}$/.test(v) && v !== build) show('version'); }).catch(function () {});
+  }
+  if (build) {
+    window.addEventListener('pageshow', check);
+    document.addEventListener('visibilitychange', check);
+    setInterval(check, 300000);
+  }
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Bản Đồ 3D An Giang</title>
+<meta name="description" content="Bản Đồ 3D An Giang: bản đồ 3D An Giang (trước 2025) để đi bộ, chạy xe, đi ghe, câu cá và trò chuyện với bà con. Phiên bản nghiên cứu nội bộ; số liệu mô phỏng chỉ mang tính tham khảo.">
+<link rel="canonical" href="https://kohsouthside.pages.dev/">
+<link rel="icon" href="/media/ui/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/media/ui/apple-touch-icon.png">
+<meta name="theme-color" content="#efe6d2">
+<!-- share preview (Facebook, Zalo, Messenger, X) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bản Đồ 3D An Giang">
+<meta property="og:title" content="Bản Đồ 3D An Giang – Bản đồ 3D An Giang · Bảy Núi">
+<meta property="og:description" content="Đi bộ, chạy xe, đi ghe khắp An Giang (trước 2025): Bảy Núi, Châu Đốc, Long Xuyên, rừng tràm Trà Sư, chợ nổi, làng Chăm… Mở bằng trình duyệt, không cần cài đặt. Phiên bản nghiên cứu nội bộ; số liệu mô phỏng chỉ mang tính tham khảo.">
+<meta property="og:url" content="https://kohsouthside.pages.dev/">
+<meta property="og:image" content="/media/ui/an-giang.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hồ Tà Pạ xanh ngắt giữa vách đá, với dòng chữ Bản Đồ 3D An Giang, bản đồ 3D An Giang">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "n8ao": "https://cdn.jsdelivr.net/npm/n8ao@2.0.1/dist/N8AO.js",
+    "postprocessing": "./app/render/pp-shim.js"
+  }
+}
+</script>
+<template id="map-imports">
+<link rel="modulepreload" href="app/main.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/MapControls.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/renderers/CSS2DRenderer.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegmentsGeometry.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/SMAAPass.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/quick.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-WRUZZNWT.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-MHAPQAA3.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-KOZAQWS5.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-BWDIDYBD.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-MBN4G2OQ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-AYHSSMUZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-KSRJCIDC.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-46RX2FF7.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-7TTIMFSQ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-TQP5HIQR.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-SKQFGIEF.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-RJK35RZX.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-SETY5XF2.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-ZND2ZIPK.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-OYOUSKOU.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-QFC7FJHG.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-IP4IZTJ3.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-UTGTMHBE.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-N7P3P5KL.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-DKH6I7NC.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-5CAML7P7.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-NMKTYVNH.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-6NEZUHII.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-EFJKZ7QF.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-FO44SYSJ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-64CBDHGD.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-HEVZEIOC.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-GS5ESQ2G.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-SQNBWY3M.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-OQBBV2S5.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-CKEBEIAV.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-LRZVP4EW.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-MOPMDNYS.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-BWZVZWCJ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-4GIFP4C7.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-JDSDSBFN.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-2OJCGN7O.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-ZMHFN6QC.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-WO62MFHO.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-6YFG2TRO.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-4PYPREHN.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-4YK7XBCK.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-NYAUIVUN.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-UGSQWBYK.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-KGA2PIR7.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-3NPSH2MT.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-EOBXINYZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-S7NQCGDA.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-OQRIKOWK.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-P6TMSDWK.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-M7FTNJ3M.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-YNJ4KKPZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-IU2FSN7P.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-26WLFNSU.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-Z5XRFPOA.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-U3YYLEWO.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-B5ZOTVVX.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-SUQ5347W.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-PSAYCKIA.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-HABGBDY6.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-5VY42IJS.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-JU7AJMDL.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-S3ADWCUB.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-TZ6EWNKH.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-O34PCPSZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-3XW6I7GB.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-CXN6UDUZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-O47PVDV6.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-VVYRF6YW.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-HGF5CEFJ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-VSQOCWYZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-A3U2KBR5.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-3SHWMK7V.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-YSPUUCLF.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-27AFFL6R.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-GLAOQACP.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-53JNQ436.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-CSNAX4UZ.js" data-do-not-generate-a-link-header>
+<link rel="modulepreload" href="app/chunk-HHO2MRZ4.js" data-do-not-generate-a-link-header>
+</template>
+<script>
+(() => {
+  const hints = document.getElementById('map-imports'), key = 'map-skip-hints';
+  if (!document.createElement('link').relList.supports?.('modulepreload')) return;
+  try {
+    if (sessionStorage.getItem(key)) { sessionStorage.removeItem(key); return; }
+  } catch { return; }
+  let missed = false, failed = false;
+  function retry(e) {
+    if (e.target.rel === 'modulepreload') missed = true;
+    if (e.target.id === 'map-entry') failed = true;
+    if (missed && failed) {
+      document.removeEventListener('error', retry, true);
+      try { sessionStorage.setItem(key, '1'); } catch { return; }
+      location.reload();
+    }
+  }
+  document.addEventListener('error', retry, true);
+  document.head.appendChild(hints.content);
+})();
+</script>
+<script>
+(() => {
+  const L = {"all":["textures/clouds/noise.bin.gz","data/meta.json","data/hero/index.json","data/labels.json","data/trasu-cover.bin.z","ui/map/province.png","data/trees_out/index.json","textures/craft/street-names.json","textures/craft/weather.webp","data/life.json","textures/craft/inter.json","data/feasts.json"],"phone":["data/surface/phone.bin.z","textures/phone_sat_0_0.webp","textures/phone_water_0_0.webp","textures/phone_sat_1_0.webp","textures/phone_sat_2_0.webp","textures/phone_water_1_0.webp","textures/phone_water_2_0.webp","textures/phone_sat_3_0.webp","textures/phone_water_3_0.webp","textures/phone_sat_0_1.webp","textures/phone_water_0_1.webp","textures/phone_sat_1_1.webp","textures/phone_water_1_1.webp","textures/phone_sat_2_1.webp","textures/phone_water_2_1.webp","textures/phone_sat_3_1.webp","textures/phone_water_3_1.webp","textures/phone_sat_0_2.webp","textures/phone_water_0_2.webp","textures/phone_sat_1_2.webp","textures/phone_water_1_2.webp","textures/phone_sat_2_2.webp","textures/phone_water_2_2.webp","textures/phone_sat_3_2.webp","textures/phone_water_3_2.webp","textures/phone_water_0_3.webp","textures/phone_water_1_3.webp","textures/phone_sat_1_3.webp","textures/phone_sat_0_3.webp","textures/phone_sat_2_3.webp","textures/phone_sat_3_3.webp","textures/phone_water_2_3.webp","textures/phone_water_3_3.webp","textures/phone_sheet.webp","textures/craft/print-s.webp","textures/craft/inter-s.webp"],"low":["data/surface/water-levels.bin.z","textures/animals/t/he-do.webp","textures/animals/t/kien-vang.webp","textures/craft/print-s.webp","data/road-furniture.json","textures/craft/inter-s.webp"],"mid":["data/surface/water-levels.bin.z","textures/animals/t/he-do.webp","textures/animals/t/kien-vang.webp","textures/craft/print.webp","data/road-furniture.json","textures/craft/inter.webp","models/plants/plants.json"],"high":["data/surface/water-levels.bin.z","textures/animals/t/he-do.webp","textures/animals/t/kien-vang.webp","textures/craft/print.webp","data/road-furniture.json","textures/craft/inter.webp"]}, get = (u, o) => fetch(u, { priority: 'low', ...o }), read = async (u) => { try { const d = (await get(u)).body.getReader(); while (!(await d.read()).done); } catch { /* the map asks again */ } };
+  window.startFiles = async (kind) => {
+    delete window.startFiles; if (navigator.connection?.saveData) return;
+    // Cache-only requests are legal only on the page host.
+    const probe = document.documentElement.dataset.assets ? 'config.js?v=' + document.documentElement.dataset.build : 'data/meta.json';
+    await read(probe); try { if (!(await get(probe, { cache: 'only-if-cached', mode: 'same-origin' })).ok) return; } catch { return; }
+    [...L.all, ...(L[kind] || [])].forEach(read);
+  };
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="app/style.css">
+<link rel="stylesheet" href="app/visit-phone.css">
+<link rel="stylesheet" href="app/entrance.css">
+
+</head>
+<body>
+<div id="app" inert>
+  <div id="viewport"></div>
+
+  <header class="topbar">
+    <button id="menuBtn" class="icon-btn" aria-label="Menu">☰</button>
+    <div class="title">
+      <h1 data-i18n="title">Bản Đồ 3D An Giang</h1>
+      <p data-i18n="subtitle">Bản đồ 3D Bảy Núi – An Giang (trước 2025)</p>
+    </div>
+      <nav id="mapTools" class="map-tools" aria-label="Map tools">
+      <button id="placeSearchBtn" class="icon-btn" aria-label="Tìm địa điểm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg></button>
+      <button id="shareBtn" class="icon-btn" aria-label="Chia sẻ góc nhìn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v8h14v-8"/></svg></button>
+      <button id="walkBtn" class="icon-btn" aria-label="Đi bộ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="1.9"/><path d="m8.5 21 3-6 3 2.4V21M11.500 15l-.8-5.200 3.600-1 2 3 2.900 1M10.700 9.800 7.600 11.400 7 14.600"/></svg></button>
+      <button id="compassBtn" class="icon-btn compass" aria-label="Hướng Bắc"><span id="compassNeedle" aria-hidden="true">N<span>▲</span></span></button>
+      <button id="helpBtn" class="icon-btn" aria-label="Hướng dẫn">?</button>
+    </nav>
+    <button id="langBtn" class="chip" aria-label="Language">EN</button>
+  </header>
+
+  <aside id="sidebar" class="panel sidebar">
+    <section>
+      <h2 data-i18n="explore">Khám phá tự do</h2>
+      <div id="explore" class="btn-grid"></div>
+      <h3 id="whoTitle" data-i18n="character">Nhân vật của bạn</h3>
+      <div id="who" class="seg two" role="radiogroup" aria-labelledby="whoTitle"></div>
+      <p class="seg-note" data-i18n="exploreNote">Bay trên bản đồ, xuống đường đi bộ, lái xe, đi ghe.</p>
+    </section>
+    <section>
+      <h2 data-i18n="views">Góc nhìn</h2>
+      <div id="views"></div>
+    </section>
+    <section>
+      <h2 data-i18n="nature">Thiên nhiên</h2>
+      <div id="nature" class="seg two"></div>
+    </section>
+    <section>
+      <h2 data-i18n="layers">Lớp hiển thị</h2>
+      <div id="layers" class="layers"></div>
+    </section>
+    <section>
+      <h2 data-i18n="quality">Chất lượng hình ảnh</h2>
+      <div id="quality" class="seg"></div>
+      <button id="chooseLevel" class="link" data-i18n="chooseLevel">Chọn lại mức chất lượng</button>
+    </section>
+    <section>
+      <h2 data-i18n="weather">Thời tiết</h2>
+      <div id="weather" class="seg"></div>
+    </section>
+    <section>
+      <h2 data-i18n="timeOfDay">Giờ trong ngày</h2>
+      <div id="timeOfDay" class="seg"></div>
+    </section>
+    <section>
+      <h2 data-i18n="wind">Gió</h2>
+      <div id="wind" class="seg"></div>
+    </section>
+    <section class="small" id="about">
+      <p id="aboutText">Bản đồ 3D địa lý An Giang (trước 2025). Phiên bản nghiên cứu nội bộ; số liệu mô phỏng chỉ mang tính tham khảo.</p>
+      <button id="creditsBtn" class="link" style="display:none"></button>
+    </section>
+  </aside>
+
+  <aside id="info" class="panel info hidden" aria-live="polite">
+    <button id="infoClose" class="icon-btn close" aria-label="Đóng">✕</button>
+    <div id="infoBody"></div>
+  </aside>
+
+  <button type="button" id="mapCredit" style="display:none"></button>
+  <div id="imgCredit" class="img-credit hidden" style="display:none"></div>
+  <div id="hint" class="hint" data-i18n="hint">Kéo để di chuyển · Chuột phải / hai ngón để xoay · Cuộn để phóng to · Bấm vào địa điểm để đọc</div>
+
+  <aside id="mapWelcome" class="panel welcome" hidden aria-labelledby="welcomeTitle">
+    <h2 id="welcomeTitle" data-ux="welcome">Khám phá An Giang</h2>
+    <p data-ux="welcomeText">Kéo để di chuyển, cuộn để phóng to.</p>
+    <div class="actions"><button id="welcomeHelp" class="chip" data-ux="controls">Điều khiển</button><button id="welcomeClose" class="chip" data-ux="gotIt">Đã hiểu</button></div>
+  </aside>
+  <dialog id="placeSearch" class="panel ux-dialog" aria-labelledby="placeSearchTitle">
+    <div class="dialog-head"><h2 id="placeSearchTitle" data-ux="search">Tìm địa điểm</h2><button class="chip" data-dialog-close="placeSearch" data-ux="close">Đóng</button></div>
+    <input id="placeQuery" type="search" autocomplete="off" role="combobox" aria-controls="placeResults" aria-expanded="true" aria-autocomplete="list" aria-describedby="placeSearchHint">
+    <p id="placeSearchHint" class="small" data-ux="searchHint"></p>
+    <p id="placeResultCount" class="small" role="status" aria-live="polite"></p>
+    <ul id="placeResults" class="place-results" role="listbox" aria-labelledby="placeSearchTitle"></ul>
+    <p id="placeEmpty" data-ux="noResults" hidden></p>
+  </dialog>
+  <dialog id="mapHelp" class="panel ux-dialog" aria-labelledby="mapHelpTitle">
+    <div class="dialog-head"><h2 id="mapHelpTitle" data-ux="help">Hướng dẫn</h2><button class="chip" data-dialog-close="mapHelp" data-ux="close">Đóng</button></div>
+    <dl class="control-list"><dt data-ux="controls"></dt><dd data-ux="mouse"></dd><dd data-ux="touch"></dd><dd data-ux="keys"></dd><dd data-ux="street"></dd><dd data-ux="ride"></dd><dt data-ux="search"></dt><dd data-ux="searchHelp"></dd><dt data-ux="share"></dt><dd data-ux="shareHelp"></dd></dl>
+  </dialog>
+  <dialog id="mapShare" class="panel ux-dialog" aria-labelledby="mapShareTitle">
+    <div class="dialog-head"><h2 id="mapShareTitle" data-ux="share"></h2><button class="chip" data-dialog-close="mapShare" data-ux="close">Đóng</button></div>
+    <p data-ux="copyHint"></p><input id="shareLink" readonly aria-label="View link"><button id="shareCopy" class="chip" data-ux="copy">Sao chép</button>
+  </dialog>
+  <div id="mapStatus" class="map-status" role="status" aria-live="polite"></div>
+
+  <dialog id="credits"><ul id="creditsList"></ul><button id="closeCredits">Đóng</button></dialog>
+</div>
+<div id="loading" class="loading" aria-busy="true" aria-labelledby="atlasTitle" role="region">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <g id="sprout" stroke="currentColor" stroke-width="1" fill="none">
+        <path d="M0 57V0H57M7 45V7H45M7 7Q34 10 31 22C28 31 15 23 23 18Q26 17 26 21M7 7Q10 34 22 31C31 28 23 15 18 23Q17 26 21 26"/>
+        <path fill="currentColor" d="M6 6Q18 9 20 20Q9 18 6 6M34 9q10 0 15 6q-10 1-15-6M9 34q0 10 6 15q1-10-6-15M27 27q10 1 11 11q-10-1-11-11"/>
+      </g>
+      <pattern id="loom" width="26" height="14" patternUnits="userSpaceOnUse">
+        <rect width="26" height="14" fill="#31283a"/><path stroke="#8d3021" stroke-width="11" d="M0 7H26"/>
+        <path fill="#dfb359" d="M0 7l6.5-4.5L13 7l6.5-4.5L26 7l-6.5 4.5L13 7l-6.5 4.5z"/>
+        <path fill="#342535" d="M3 7l3.5-2.5L10 7 6.5 9.5zM16 7l3.5-2.5L23 7l-3.5 2.5z"/>
+        <path stroke="#fff1cb" d="M6 7h1m12 0h1M0 2h26M0 12h26" stroke-width=".6"/>
+      </pattern>
+      <!-- One printer's flower, four impressions. -->
+      <pattern id="hatch" width="3.5" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+        <path d="M1 0V4" stroke="#634024" stroke-width="1.1"/>
+      </pattern>
+      <g id="bud" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45">
+        <path fill="var(--leaf)" d="M44 55Q20 42 8 55Q23 55 28 60Q36 62 44 55M46 55Q66 43 82 55Q68 55 62 60Q54 62 46 55"/>
+        <path fill="var(--bud)" d="M45 54Q22 38 45 6Q68 38 45 54"/>
+        <path fill="var(--petal)" d="M45 55Q26 50 31 25Q42 35 45 55M45 55Q64 50 59 25Q48 35 45 55"/>
+        <path fill="none" stroke-width=".9" d="M45 13V30M35 35Q37 44 42 49M55 35Q53 44 48 49"/>
+      </g>
+      <g id="blossom" stroke="currentColor" stroke-linejoin="round" stroke-width="1.45">
+        <path fill="var(--leaf)" d="M44 55Q20 42 8 55Q23 55 28 60Q36 62 44 55M46 55Q66 43 82 55Q68 55 62 60Q54 62 46 55"/>
+        <path fill="var(--bud)" d="M44 51Q12 44 22 14Q43 23 44 51M46 51Q78 44 68 14Q47 23 46 51M45 51Q23 30 45 4Q67 30 45 51"/>
+        <path fill="var(--petal)" d="M44 52Q13 53 4 26Q36 22 44 52M46 52Q77 53 86 26Q54 22 46 52"/>
+        <path fill="var(--bud)" d="M45 53Q22 49 13 34Q34 33 45 53M45 53Q68 49 77 34Q56 33 45 53"/>
+        <path fill="var(--petal)" d="M45 55Q19 37 30 19Q45 28 45 55M45 55Q71 37 60 19Q45 28 45 55M45 55Q26 43 45 23Q64 43 45 55"/>
+        <path fill="none" stroke-width=".9" d="M45 32V54M32 28Q32 38 40 46M58 28Q58 38 50 46M45 10V20M21 37L33 45M69 37L57 45"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="engraved" aria-hidden="true">
+    <svg viewBox="0 0 60 60"><use href="#sprout"/></svg>
+    <svg viewBox="0 0 60 60"><use href="#sprout"/></svg>
+    <svg viewBox="0 0 60 60"><use href="#sprout"/></svg>
+    <svg viewBox="0 0 60 60"><use href="#sprout"/></svg>
+  </div>
+  <div class="folio">
+    <div class="bank west">
+      <div class="study"><div class="print king" role="img" aria-label="Halcyon gularis"></div>
+        <div class="print lime" aria-hidden="true"></div></div>
+      <figure><div class="plate"><div class="print crane"></div><div class="print sprig"></div></div><figcaption><span data-en="Sarus crane">Sếu đầu đỏ</span> · <i>Grus antigone</i></figcaption></figure>
+      <figure><div class="plate"><div class="print buffalo"></div></div><figcaption><span data-en="Water buffalo">Trâu</span> · <i>Bubalus bubalis</i></figcaption></figure>
+    </div>
+    <div class="leaf">
+      <div class="print village" role="img" aria-label="L. Delaporte, 1873"></div>
+      <div class="district">An Giang <b>✦</b> <span data-en="Mekong Delta">Đồng bằng sông Cửu Long</span></div>
+      <h1 id="atlasTitle">Bản Đồ 3D An Giang</h1>
+      <div class="running"><i data-en="First edition · 2026">Ấn bản thứ nhất · 2026</i></div>
+      <div class="forme">
+        <div class="proof">
+          <div id="loadingProgress" role="progressbar" aria-label="Đang tải bản đồ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg aria-hidden="true"><rect width="100%" height="14" fill="url(#loom)"/></svg>
+            <div id="loadingBar"><svg aria-hidden="true"><rect width="100%" height="14" fill="url(#loom)"/></svg></div>
+          </div>
+          <div class="reading"><span id="loadingText" role="status">Đang tải bản đồ…</span><span id="loadingPercent">0%</span></div>
+          <p id="fieldNote"></p>
+        </div>
+        <div class="impressions" hidden>
+          <svg class="selvedge" aria-hidden="true"><rect width="100%" height="14" fill="url(#loom)"/></svg>
+          <div id="levelTitle" data-en="Picture quality">Chất lượng hình ảnh</div>
+          <div id="levels" role="radiogroup" aria-labelledby="levelTitle"></div>
+          <div id="advice"></div>
+          <div class="depart">
+            <div id="travellers" role="radiogroup"></div>
+            <button id="enterMap" data-en="Enter the map">Vào game</button>
+          </div>
+        </div>
+      </div>
+      <div class="colophon">
+        <button id="oldPlates" class="link" style="display:none"></button>
+        <div class="print fish" role="img" aria-label="Channa striata"></div>
+        <div><button id="atlasVI" lang="vi" aria-pressed="true">VI</button>·<button id="atlasEN" lang="en" aria-pressed="false">EN</button></div>
+      </div>
+    </div>
+    <div class="bank east">
+      <div class="study"><div class="print lotus" role="img" aria-label="Nelumbo nucifera"></div>
+        <div class="print wings" aria-hidden="true"></div></div>
+      <figure><div class="plate"><div class="print bindweed"></div><div class="print bill"></div></div><figcaption><span data-en="Asian openbill">Cò ốc</span> · <i>Anastomus oscitans</i></figcaption></figure>
+      <figure><div class="print boat"></div><figcaption><span data-en="Flooded forest">Rừng ngập nước</span> · <i>Delaporte, 1873</i></figcaption></figure>
+    </div>
+  </div>
+  <div class="flyleaf" role="dialog" aria-modal="true" aria-labelledby="plateTitle" hidden>
+    <div>
+      <h2 id="plateTitle" data-en="Old plates">Tranh cổ</h2>
+      <i data-en="18th to early 20th centuries">Thế kỷ 18 đến đầu thế kỷ 20</i>
+      <p>M. Blanco, <i>Flora de Filipinas</i><br>J. Gould, <i>Birds of Asia</i><br>
+      <i>Iconographia Zoologica</i> (University of Amsterdam)<br>USGS (<span data-en="after">theo</span> P. Bleeker)<br>
+      J. N. Fitch · D. Drury<br>L. Delaporte, <i>Voyage d’exploration en Indo-Chine</i> (1873)</p>
+      <p></p>
+      <button id="closePlates" data-en="Close">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app/entrance.js"></script>
+<script id="map-entry" type="module" src="app/main.js"></script>
+</body>
+</html>

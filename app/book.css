@@ -1,0 +1,130 @@
+/* The book is outside #app so the map can be omitted from the printed page. */
+#handbook {
+  --sheet: #faf4e6; --faint: #665742; --red: var(--vermilion);
+  width: min(792px, 96vw); height: min(826px, 93dvh); max-width: none; max-height: none;
+  margin: auto; padding: 5px; border: 1px solid #64503a; border-radius: 5px; overflow: hidden;
+  color: var(--ink); background: var(--grain), var(--paper); box-shadow: var(--rule), 0 16px 52px #20150780;
+  font: 17px/1.32 var(--font); text-align: left;
+  grid-template: "top top" auto "nav page" minmax(0,1fr) "met actions" auto / 244px minmax(0,1fr);
+}
+#handbook[open] { display:grid }
+#handbook::backdrop { background: rgba(34,25,15,.48); backdrop-filter: blur(3px) }
+#handbook.parallel { width:min(1210px,96vw) }
+#handbook :is(h1,h2,h3,p,ul,ol) { margin:0 }
+#handbook svg { width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round }
+#handbook button { display:flex; align-items:center; justify-content:center; gap:7px; background:none; border:1px solid transparent; border-radius:3px; color:inherit;
+  min-height:44px; min-width:44px; padding:5px 9px; cursor:pointer; font:inherit; text-align:inherit }
+#handbook :focus-visible:not([tabindex="-1"]) { outline:2px solid #14685f; outline-offset:-3px }
+#handbook button:enabled:hover { background:#7d2a2210; color:var(--red) }
+#handbook :where(header, .languages, .reading, footer, .actions-book, .search) { display:flex; align-items:center }
+#handbook header { grid-area:top; position:relative; padding:8px 10px 13px 20px; color:var(--red); gap:12px }
+#handbook header::after { content:""; position:absolute; left:0; bottom:0; right:0; height:5px; background:var(--brocade) repeat-x center / auto 5px }
+#handbook header > svg { width:28px; height:28px; stroke-width:1.45 }
+#handbook h1 { font-size:26px; line-height:1.15; font-weight:500; letter-spacing:-.015em }
+#handbook .reading { margin-left:auto }
+#handbook .languages { font-size:15px; border:1px solid #9c856766; border-radius:4px }
+#handbook .languages button { white-space:nowrap }
+#handbook button[aria-pressed="true"] { color:var(--sheet); background:var(--red) }
+#handbook .close-book svg { height:26px; width:26px }
+#handbook .toc, #handbook .resume { display:none }
+#handbook nav { grid-area:nav; display:flex; flex-direction:column; min-height:0; border-right:1px solid var(--line) }
+#handbook .search { position:relative; margin:16px 13px 10px }
+#handbook .search svg { position:absolute; left:10px; pointer-events:none; color:var(--faint); width:18px }
+#handbook input { padding:7px 5px 7px 35px; border-radius:3px; min-height:44px; width:100%; min-width:0; font:inherit; color:inherit; background:#fffaf0b8; border:1px solid #998369 }
+#handbook input::placeholder { color:var(--faint); font-style:italic }
+#handbook .summary { padding:3px 18px 8px; font-size:16px; font-weight:600; color:var(--red); border-bottom:1px solid var(--line) }
+#handbook .listing, #handbook article { overflow:auto; overscroll-behavior:contain; scrollbar-color:#a49071 transparent; scrollbar-width:thin; overflow-wrap:anywhere }
+#handbook ul { padding:0; list-style:none }
+#handbook .listing button { width:100%; padding:9px 14px; justify-content:flex-start; line-height:1.2; border-radius:0; border-bottom:1px solid #59401a1c }
+#handbook .listing .all { color:var(--red); position:sticky; top:0; background:var(--grain), var(--paper); z-index:1 }
+#handbook .intro { padding-left:44px!important; font-style:italic }
+#handbook .number { min-width:24px; font-size:15px; font-variant-numeric:tabular-nums; color:var(--red) }
+#handbook .chapter small { flex:none; white-space:nowrap; margin-left:auto; color:var(--faint); font-size:14px }
+#handbook .listing .entry { display:block; position:relative; padding-right:33px; scroll-margin-top:45px }
+#handbook .entry small { display:block; font-size:14px; color:var(--faint); margin-top:3px; font-style:italic }
+#handbook .seen { position:absolute; right:9px; top:11px; color:#356352 }
+#handbook button[aria-current] { background:#7d2a2211; color:var(--red); font-weight:600; box-shadow:inset 4px 0 var(--red) }
+#handbook .empty { padding:15px }
+#handbook article { grid-area:page; padding:25px 34px 32px; background:linear-gradient(90deg,#70502c13,transparent 16px),var(--grain),var(--sheet); font-size:18px; line-height:1.48 }
+#handbook .running { display:flex; align-items:center; gap:12px; justify-content:center; text-align:center; color:var(--red); font-size:14px; font-weight:600; line-height:1.4; text-transform:uppercase; letter-spacing:.085em }
+#handbook .running::before, #handbook .running::after { content:""; flex:1; border-top:1px solid #b09970 }
+#handbook h2 { font-size:35px; font-weight:500; text-align:center; margin:13px 0 3px; line-height:1.14; outline:none }
+#handbook .subtitle { text-align:center; color:var(--faint); font-size:17px; line-height:1.32 }
+#handbook .subtitle > * + *::before { content:" · "; font-style:normal }
+#handbook img { display:block; margin:12px auto 0; max-width:100%; object-fit:contain; mix-blend-mode:multiply }
+#handbook .frontispiece { width:300px; height:min(22dvh,200px) }
+#handbook .drawing { width:232px; height:135px }
+#handbook .prose { margin:18px auto 0; max-width:65ch }
+#handbook h3 { color:var(--red); line-height:1.3; font-size:18px; margin:15px 0 4px; font-weight:600 }
+#handbook .prose h3:first-child { margin-top:0 }
+#handbook p+p { margin-top:.7em }
+#handbook .bar { height:4px; margin:6px 0; background:#467465 }
+#handbook .sources { border-top:1px solid #aa9675; margin:22px auto 0; padding-top:10px; font-size:16px }
+#handbook .sources h3 { margin:0 }
+#handbook ol { padding-left:20px }
+#handbook ol li::marker { color:var(--faint) }
+#handbook a { display:block; color:#69271e; padding:10px 3px; min-height:44px; text-decoration:underline #ad8b7c; text-underline-offset:3px }
+#handbook a:hover { text-decoration-color:currentColor }
+#handbook .translation { font-style:italic; font-weight:500; border-bottom:1px solid var(--line); padding-bottom:6px }
+#handbook .prose section+section { margin-top:28px }
+#handbook footer { grid-area:met; font-size:15px; padding:0 10px 0 14px; gap:6px; border-right:1px solid var(--line); color:#304f40 }
+#handbook footer, #handbook .actions-book { border-top:1px solid var(--line) }
+#handbook .clear { color:var(--red); padding:4px; margin-left:auto; text-decoration:underline; text-underline-offset:3px }
+#handbook .clear:disabled { text-decoration:none; color:var(--faint); cursor:default }
+#handbook .actions-book { grid-area:actions; padding:6px 14px; gap:5px; color:var(--red); justify-content:flex-end }
+#handbook .fly { background:var(--red); color:var(--sheet); margin-right:auto; padding:6px 15px }
+#handbook .fly:enabled:hover, #handbook button[aria-pressed=true]:enabled:hover { background:#622018; color:white }
+#handbook .fly:focus-visible, #handbook [aria-pressed=true]:focus-visible { outline-color:white }
+@media screen and (min-width:1050px) {
+  #handbook.parallel .prose { display:grid; grid-template-columns:1fr 1fr; gap:36px; max-width:none }
+  #handbook.parallel .prose section+section { margin:0 }
+}
+@media screen and (max-width:700px) {
+  #handbook, #handbook.parallel { width:100%; height:100dvh; border:none; border-radius:0; padding:0; box-shadow:none;
+    grid-template:"top" auto "page" minmax(0,1fr) "actions" auto / 100% }
+  #handbook.index { grid-template:"top" auto "nav" minmax(0,1fr) "met" auto / 100% }
+  #handbook[open] header { display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr) auto; padding:5px 8px 10px 15px; gap:2px 10px }
+  #handbook h1 { font-size:22px }
+  #handbook header > svg { width:22px }
+  #handbook .reading { grid-area:2 / 1 / 3 / 4; margin:0; justify-content:space-between }
+  #handbook .toc { display:flex; padding:4px }
+  #handbook.index .toc { display:none }
+  #handbook.index .resume { display:flex; padding:4px }
+  #handbook article { padding:21px }
+  #handbook h2 { font-size:31px }
+  #handbook .search { margin:12px 16px 8px }
+  #handbook:not(.index) :is(nav, footer), #handbook.index :is(article, .actions-book) { display:none }
+  #handbook footer, #handbook .actions-book { padding:6px 14px max(6px,env(safe-area-inset-bottom)) }
+}
+@media screen and (max-width: 900px), screen and (pointer: coarse), screen and (max-height: 500px) {
+  #handbook[open] {
+    position: fixed; inset: auto; top: calc(var(--visible-y, 0px) + var(--head)); left: 50%;
+    margin: 0; transform: translateX(-50%); width: min(100vw - 2 * var(--edge), 1000px);
+    height: min(826px, var(--screen) - var(--head) - var(--foot)); overflow-y: auto; overscroll-behavior: contain;
+  }
+  #handbook :is(button, a) { touch-action: manipulation; }
+  #handbook input { font-size: 16px; }
+  #handbook .actions-book, #handbook footer { padding-bottom: 6px; }
+  #handbook .reading { flex-wrap: wrap; }
+}
+@media print {
+  html:has(#handbook[open]), body:has(#handbook[open]) { display:block; height:auto; overflow:visible; background:white }
+  body:has(#handbook[open]) > :not(#handbook) { display:none!important }
+  #handbook[open] { display:block; position:static; width:auto; height:auto; max-height:none; overflow:visible; background:white; margin:0; padding:0; box-shadow:none; border:none }
+  #handbook::backdrop { display:none }
+  #handbook[open] :is(nav,footer,.actions-book,.reading,.close-book,header svg) { display:none }
+  #handbook[open] * { color:black; background:none; text-shadow:none }
+  #handbook[open] header, #handbook[open] article { display:block; padding:0; overflow:visible; font-size:12pt }
+  #handbook header::after { display:none }
+  #handbook h1 { font-size:14pt; text-align:center; margin-bottom:12pt }
+  #handbook h2 { font-size:20pt }
+  #handbook h2, #handbook h3 { break-after:avoid }
+  #handbook .prose { max-width:none }
+  #handbook .sources { font-size:10pt }
+  #handbook a { padding:2pt; min-height:0; text-decoration:none }
+  #handbook[open] ol li::marker, #handbook[open] .sources h3, #handbook[open] .sources a { color:black }
+  #handbook[open] .running::before, #handbook[open] .running::after, #handbook[open] .sources, #handbook[open] .translation { border-color:black }
+  #handbook img { filter:grayscale(1) }
+  #handbook a::after { content:"  (" attr(href) ")"; overflow-wrap:anywhere }
+  #handbook li { break-inside:avoid }
+}

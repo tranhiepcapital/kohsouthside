@@ -1,0 +1,2 @@
+import"./quick.js";
+var BODIES=new Map,EARS=new Map;function on(type,fn){let L=EARS.get(type);return L||EARS.set(type,L=new Set),L.add(fn),()=>L.delete(fn)}function emit(type,e){for(let fn of EARS.get(type)||[])try{fn(e,type)}catch(x){(fn.faults=(fn.faults||0)+1)<3&&console.warn("life.js:",type,x)}}function near(x,z,r,out=[]){for(let[name,f]of BODIES){let L;try{L=f()}catch(e){console.warn("life.js:",name,e),BODIES.delete(name);continue}for(let o of L||[])(o.x-x)**2+(o.z-z)**2<r*r&&out.push(o)}return out}export{BODIES,on,emit,near};

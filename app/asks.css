@@ -1,0 +1,9 @@
+/* The row of keys of asks.js: sitting, petting, feeding, fishing */
+.asks-bar { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; gap: 10px; transition: bottom 0.18s; }
+.asks-bar:empty { display: none; }
+.asks-bar .talk-ask { position: static; transform: none; white-space: nowrap; margin: 0; }
+.photo-on .asks-bar { display: none; }
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  .asks-bar { bottom: calc(var(--floor) + 52px); max-width: var(--room); width: max-content; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .asks-bar .talk-ask { white-space: normal; }
+}

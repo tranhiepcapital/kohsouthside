@@ -1,0 +1,1 @@
+self.onmessage=async({data:{id,url,source}})=>{try{const r=source?new Response(source):await fetch(url);if(r.ok){const bytes=await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();if(bytes.byteLength)return self.postMessage({id,bytes},[bytes])}}catch{}self.postMessage({id})};

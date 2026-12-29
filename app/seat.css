@@ -1,0 +1,36 @@
+/* In and on vehicles (seat.js, helper Drive, renovation 2026-12): the line that offers one, speed and name, the keys, the thumb's buttons. Colours of style.css, looks of talk.css. */
+.seat-bar { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; gap: 10px; transition: bottom 0.18s; }
+.seat-bar.up { bottom: 131px; }
+.seat-bar.over { bottom: 198px; }
+.seat-bar .talk-ask { position: static; transform: none; white-space: nowrap; margin: 0; }
+.seat-board { position: absolute; left: 50%; bottom: 20px; transform: translate(-50%, 12px); display: flex; align-items: baseline; padding: 5px 24px 7px; border-radius: 999px; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: var(--rule), var(--lift); white-space: nowrap; opacity: 0; transition: opacity 0.25s, transform 0.25s; }
+.riding .seat-board { opacity: 1; transform: translate(-50%, 0); }
+.seat-board b { min-width: 2.1ch; text-align: right; font-size: 29px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vermilion); }
+.seat-board span { margin-left: 6px; font-size: 14px; opacity: 0.78; }
+.seat-board i { margin-left: 16px; padding-left: 16px; border-left: 1px solid rgba(59, 48, 36, 0.35); font-size: 16px; font-style: normal; }
+.seat-page.own .seat-board { bottom: auto; top: 18px; }
+.seat-hint { position: absolute; left: 50%; bottom: 131px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 7px 20px; border-radius: 18px; text-align: center; font-style: italic; font-size: 15px; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: var(--lift); opacity: 0; transition: opacity 0.5s; }
+.seat-hint.in { opacity: 1; }
+.riding .seat-hint { bottom: 82px; }
+.riding .walk-hint, .riding .walk-dot { opacity: 0 !important; }
+.seat-btn { display: none; }
+.riding .seat-btn { display: block; }
+.riding .walk-acts .walk-btn:not(.seat-btn) { display: none; }
+/* Phones and small windows, as walker.css and talk.css: buttons at the lower edge, the offer above them, speed and name in the upper corner, away from the thumbs and the dials. */
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  .seat-bar { bottom: calc(var(--floor) + 52px); } .seat-bar.up, .seat-bar.over { bottom: calc(var(--floor) + 102px); }
+  .walking .seat-page .seat-board { left: calc(var(--safe-l, 0px) + 10px); top: calc(var(--safe-t, 0px) + 8px); bottom: auto; transform: translateY(-8px); padding: 4px 18px 6px; }
+  .riding .seat-page .seat-board { transform: none; }
+  .seat-board b { font-size: 24px; } .seat-board i { font-size: 14px; margin-left: 11px; padding-left: 11px; }
+  .walking .seat-page .seat-hint { bottom: calc(var(--floor) + 152px); } .riding .seat-page .seat-hint { bottom: calc(var(--floor) + 56px); }
+  .riding.sailing .walk-acts .walk-hold { display: none; }
+}
+/* standing upright: the line with the map's sources under the speed, not over the handbrake */
+@media (max-width: 640px) { .seat-bar { flex-direction: column; align-items: center; } .walking .seat-page .seat-board { top: calc(var(--safe-t, 0px) + 60px); } .seat-hint { font-size: 14px; } .riding #mapCredit { top: calc(var(--safe-t, 0px) + 106px); bottom: auto; } }
+/* Six driving controls in reach of the right thumb, including the handbrake. */
+@media (max-width: 520px) {
+  .walking.driving-lights .walk-acts { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); width: min(76vw, 286px); }
+  .walking.driving-lights .walk-acts .walk-btn { padding-inline: 6px; }
+  .walking.driving-lights .seat-page .seat-hint { bottom: calc(var(--floor) + 112px); }
+  .walking.driving-lights .seat-page .guest-fact { bottom: calc(var(--floor) + 112px); max-height: calc(100dvh - var(--safe-t) - var(--floor) - 178px); }
+}

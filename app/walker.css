@@ -1,0 +1,63 @@
+/* On foot (Claude Code, renovation 2026-12): the page while the visitor walks about (walker.js). Uses the colours of style.css. */
+.walk { position: fixed; inset: 0; z-index: 6; font-family: var(--font); pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+.walk.in { opacity: 1; }
+.walk:not(.in) > * { visibility: hidden; }
+.walk-top { position: absolute; top: 14px; right: 16px; display: flex; flex-direction: row-reverse; gap: 9px; }
+.walk-btn { pointer-events: auto; min-height: 42px; padding: 8px 17px; border-radius: 999px; font: inherit; font-size: 16px; cursor: pointer; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(59, 48, 36, 0.3), var(--lift); }
+.walk-btn:hover { border-color: var(--vermilion); color: var(--vermilion); }
+.walk-btn[aria-pressed='true'] { color: var(--vermilion); }
+.walk-round { padding: 0; width: 44px; display: grid; place-items: center; }
+.walk-round[aria-pressed='true'] { color: var(--ink); }
+.walk-round svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.walk-top .sound-pop { pointer-events: auto; }
+.walk-hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 8px 20px; border-radius: 999px; text-align: center; text-wrap: balance; font-style: italic; font-size: 15.5px; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: var(--rule), var(--lift); transition: opacity 0.9s; }
+.walk-hint.off { opacity: 0; }
+.walk.sets .walk-top, .walk.sets .walk-dot, .walk.sets .walk-stick, .walk.sets .walk-acts { display: none; }
+.walk.sets .walk-hint { bottom: auto; top: 86px; font-size: 18px; padding: 11px 26px; }
+.walk-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: rgba(255, 250, 238, 0.85); box-shadow: 0 0 0 1px rgba(40, 30, 18, 0.45); opacity: 0; transition: opacity 0.3s; }
+.walk-locked .walk-dot { opacity: 1; }
+.walk-stick { position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; border: 1.5px solid rgba(255, 250, 238, 0.75); background: rgba(40, 30, 18, 0.18); opacity: 0; transition: opacity 0.2s; display: grid; place-items: center; }
+.walk-stick i { width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 250, 238, 0.82); box-shadow: 0 2px 8px rgba(40, 30, 18, 0.4); }
+.walk-acts { position: absolute; right: 16px; bottom: 26px; display: none; flex-direction: column; gap: 10px; }
+.walking .topbar, .walking .sidebar, .walking .hint, .walking .img-credit, .walking .welcome { display: none !important; }
+.walking .lbl { visibility: hidden !important; }
+.walk-choose #viewport canvas { cursor: crosshair !important; }
+.walk-look #viewport canvas { cursor: grabbing !important; }
+@media (pointer: coarse) { .walk-acts { display: flex; } .walk-hint { bottom: 12px; } }
+@media (max-width: 760px) { .walk-btn { padding: 8px 14px; font-size: 15px; } .walk.sets .walk-hint { top: 128px; } }
+
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  .walk-top { top: calc(var(--safe-t, 0px) + 8px); right: calc(var(--safe-r, 0px) + 8px); left: calc(var(--safe-l, 0px) + 8px); gap: 6px; z-index: 1; }
+  .walk-btn { min-height: 44px; font-size: 15px; padding: 6px 12px; line-height: 1.1; touch-action: manipulation; }
+  .walk-round { padding: 0; }
+  .walk-top .sound-pop { top: 100%; left: 0; right: auto; transform: none; }
+  .walk-top .sound-pop input { height: 44px; }
+  .walk-hint, .walk.sets .walk-hint {
+    top: calc(var(--safe-t, 0px) + 64px); bottom: auto; font-size: 16px; line-height: 1.24;
+    left: calc(var(--safe-l, 0px) + 10px); right: calc(var(--safe-r, 0px) + 10px);
+    transform: none; max-width: calc(100% - var(--safe-l, 0px) - var(--safe-r, 0px) - 20px); margin: auto; padding: 9px 16px;
+  }
+  .walk.sets .walk-hint { display: flex; gap: 8px; align-items: center; padding: 3px 5px 3px 16px; }
+  .walk-hint button { pointer-events: auto; border: 0; color: var(--paper); background: var(--vermilion); border-radius: 32px; font: 16px var(--font); min-width: 44px; min-height: 44px; padding: 0 13px; }
+  .walk-acts { display: flex; flex-direction: row; gap: 7px; right: calc(var(--safe-r, 0px) + 10px); bottom: calc(var(--safe-b, 0px) + 10px); }
+  .walk-acts { max-width: calc(100% - var(--safe-l) - var(--safe-r) - 20px); gap: 5px; }
+  .walk-acts .walk-btn { min-width: 44px; padding-inline: 10px; overflow-wrap: anywhere; }
+  #app .walk-hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #app .walk-acts .seat-btn:empty { display: none; }
+  .walk-top .walk-btn { min-width: 44px; padding-inline: 9px; }
+  .walk-top .walk-round { padding: 0; flex: none; }
+  .walk-top .sound-box { flex: none; }
+  .walking .seat-page .seat-board { top: calc(var(--safe-t) + 62px); bottom: auto; max-width: calc(100% - 24px); }
+  .seat-page .seat-board i { overflow: hidden; text-overflow: ellipsis; }
+  .walking .seat-page .guest-fact { bottom: calc(var(--floor) + 58px); max-height: calc(100dvh - var(--safe-t) - var(--floor) - 124px); }
+  .seat-page .guest-fact .talk-key { display: none; }
+  .walking .seat-page .seat-hint { bottom: calc(var(--floor) + 62px); }
+  .walking .seat-bar { max-width: var(--room); }
+  .walking .seat-bar .talk-ask { white-space: normal; }
+  .at-table .walk-acts, .walking:has(> .talk > .talk-box.in) .walk-acts { display: none; }
+  .walking:has(.talk-box.in, .guest-fact.in) .walk-hint { opacity: 0; }
+}
+/* the line with the map's sources gives way to the buttons (it is in the menu too) */
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) { #app.walking #mapCredit { right: auto; left: calc(var(--safe-l, 0px) + 6px); min-width: 0; min-height: 0; padding: 2px 8px; font-size: 11px; opacity: 0.8; pointer-events: none; } }
+@media (max-width: 640px) { #app.walking #mapCredit { display: none; } }
+@media (max-width: 900px), (max-height: 500px) { #app.walk-choose:not(.walking) #mapCredit { top: calc(var(--safe-t, 0px) + 124px); } }

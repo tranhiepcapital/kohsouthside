@@ -1,0 +1,119 @@
+/* Keep the tool order in the DOM. On touch the menu and seven round controls share a thumb rail. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+#jump { display: none; }
+.walk .pocket-book, .dive .pocket-book { display: none; }
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  #app .pocket-book { display: grid; place-items: center; flex: none; }
+  .dive .pocket-book { order: -1; }
+  .dive .pocket-book svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+  #app .dive-top { top: var(--head); left: var(--edge); right: var(--edge); }
+  #app .dive-right { flex-wrap: wrap; justify-content: flex-end; }
+  #app .rides-panel { max-height: calc(var(--visible-h, 100dvh) - var(--head) - var(--foot)); overflow-y: auto; }
+}
+#saving { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; padding: 4px 10px; }
+#saving label { display: flex; align-items: center; }
+#saving select { color: var(--accent); background: var(--paper); font: inherit; min-height: 44px; min-width: 80px; }
+#app > #saving { position: fixed; bottom: calc(72px + var(--safe-b)); left: 50%; transform: translateX(-50%); z-index: 8; width: max-content; max-width: calc(100% - 24px); }
+#app.walking > #saving, #info:not(.hidden) ~ #saving, .walk-choose > #saving { display: none; }
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  :root {
+    --edge: max(8px, var(--safe-l), var(--safe-r));
+    --foot: calc(8px + var(--safe-b)); --head: calc(8px + var(--safe-t));
+    --rail: min(380px, 100vw - 2 * var(--edge)); --pitch: calc((var(--rail) - 44px) / 7);
+    --screen: var(--visible-h, 100vh);
+    --space: calc(var(--screen) - var(--foot) - var(--head) - 110px);
+  }
+  html, body, #app, #viewport { height: 100dvh; overscroll-behavior: none; }
+  #app, #loading { touch-action: pan-x pan-y; }
+  #viewport canvas, .sound-box button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  #app :is(button, label, .chip, .link, summary, .site-list li, select, .site-lbl) {
+    touch-action: manipulation; min-width: 44px; min-height: 44px;
+  }
+  #app :is(.seg-note, .chip, .link, .view-group i, .small, .small p, .legend, .site-id, .badge, .coords, .place-result span,
+    .credits ul, .lbl.village, .lbl.peak, .site-lbl, .warn, .img-credit, .map-status, #compassNeedle) { font-size: 14px; }
+  #app :is(.seg-note, .small, .legend, .place-result span) { line-height: 1.35; color: #63523e; }
+  #app input, #app select { font-size: 16px; }
+  .topbar { top: var(--head); left: var(--edge); right: var(--edge); justify-content: center; }
+  .topbar .title { flex: 0 1 auto; padding: 5px 18px 13px; text-align: center; }
+  .title p, .hint, .welcome, .walking .site-lbl { display: none; }
+  .topbar .map-tools + #langBtn { position: absolute; right: 0; padding: 6px; width: 44px; }
+  .topbar .title { max-width: calc(100% - 104px); }
+  #menuBtn, #mapTools { position: fixed; top: auto; bottom: var(--foot); margin: 0; }
+  #menuBtn { left: calc(50% - var(--rail) / 2); }
+  #menuBtn[aria-expanded=true] { background: var(--vermilion); color: var(--paper); }
+  #mapTools { right: calc(50% - var(--rail) / 2); width: calc(var(--rail) - var(--pitch)); gap: 0; justify-content: space-between; }
+  /* book.js sets inline desktop alignment. Keep every target in the bottom row. */
+  #app #mapTools { flex-wrap: nowrap !important; justify-content: space-between !important; }
+  #app #mapTools > * { flex: 0 0 44px; }
+  #app:not(.walking) #mapCredit {
+    font-size: 12px; min-height: 44px; min-width: 44px; max-width: calc(100vw - 2 * var(--edge));
+  }
+  #app .info h4 { font-size: 13px; }
+  #app.walking #mapCredit, #app.diving #mapCredit { display: none; }
+  #app .walk-top .walk-btn:not(.walk-round) { overflow-wrap: anywhere; font-size: 14px; }
+  #app.walking.in-conversation :is(.walk-hint, .walk-acts) { display: none; }
+  #app .talk-box .talk-key { flex-wrap: wrap; }
+  #app .talk-key button, #app .rides-bar .talk-ask { white-space: normal; overflow-wrap: anywhere; }
+  #app .rides-bar { max-width: calc(100vw - 2 * var(--edge)); width: max-content; bottom: calc(var(--foot) + 160px); }
+  #app .rides-panel {
+    position: fixed; inset: auto; top: calc(var(--visible-y, 0px) + var(--head)); left: 50%; transform: translateX(-50%);
+    margin: 0; width: min(560px, 100vw - 2 * var(--edge)); max-height: calc(var(--screen) - var(--head) - var(--foot));
+  }
+  #app .rides-panel input { min-height: 44px; flex: none; }
+  #app .rides-list { min-height: 88px; }
+  #app .rides-foot { flex-wrap: wrap; }
+  #app .rides-foot span { flex-basis: 100%; order: 2; }
+  #app.walking .seat-bar { max-width: calc(100% - 2 * var(--edge)); width: max-content; }
+  #app.walking .seat-page .seat-board { top: calc(var(--head) + 54px); max-width: var(--room); }
+  #app .walk-acts .walk-btn { padding-inline: 7px; font-size: 14px; }
+  #mapTools .sound-pop { top: auto; bottom: 53px; right: 0; transform: none; margin: 0; padding-block: 3px; }
+  #mapTools .sound-pop input { width: 160px; height: 44px; }
+  .sidebar, .info {
+    top: auto; left: var(--edge); right: var(--edge); bottom: calc(var(--foot) + 54px);
+    width: min(410px, 100% - 2 * var(--edge)); margin: 0 auto; max-height: min(55vh, var(--space));
+    overscroll-behavior: contain; background-color: var(--paper); z-index: 8; overflow-wrap: anywhere;
+  }
+  #sidebar { display: none; padding-top: 0; }
+  #sidebar.open { display: block; visibility: visible; opacity: 1; transform: none; }
+  #jump { display: flex; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); background: var(--paper); }
+  #jump button { font: 600 15px/1.1 var(--font); flex: 1; padding: 2px; color: var(--vermilion); border: 0; background: transparent; }
+  #jump button:active { background: var(--paper-2); }
+  #jump + section { margin-top: 10px; }
+  .sidebar :is(.btn-grid, .layers, #mode) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .sidebar :is(.btn-grid, .seg) button, .layers label { font-size: 15px; }
+  .sidebar .layers input { width: 20px; height: 20px; flex-shrink: 0; }
+  .sidebar .seg-note .link, .info a { display: inline-flex; align-items: center; }
+  .info { padding: 12px 15px 16px; }
+  .info .close { position: sticky; right: auto; float: right; top: 0; margin-left: 8px; z-index: 1; }
+  .info h3 { margin-right: 0; }
+  .info:has(.plate) .close { margin-bottom: -44px; }      /* (a picture stands beside it, not below it) */
+  .info .coords a { padding-block: 10px; }
+  .info .actions { flex-wrap: wrap; }
+  .walking .info { bottom: var(--foot); max-height: calc(100dvh - var(--head) - var(--foot) - 58px); }
+  .map-status:not(:empty), .img-credit { bottom: calc(var(--foot) + 52px); }
+  .ux-dialog, .credits {
+    position: fixed; inset: auto; top: calc(var(--visible-y, 0px) + var(--head));
+    left: 50%; transform: translateX(-50%); margin: 0; padding: 12px 16px 16px;
+    width: min(520px, 100vw - 2 * var(--edge)); max-width: none;
+    max-height: calc(var(--screen) - var(--head) - var(--foot)); overscroll-behavior: contain;
+  }
+  .dialog-head { position: sticky; top: -12px; background-color: var(--paper); padding: 5px 0; margin-bottom: 6px; }
+  .control-list [data-ux=keys], .control-list [data-ux=mouse] { display: none; }
+  #placeSearch[open] { display: flex; flex-direction: column; }
+  #placeSearch > :not(ul) { flex-shrink: 0; }
+  #placeSearchHint, #placeResultCount { margin: 4px 0; }
+  #placeResults { min-height: 60px; max-height: 50dvh; overscroll-behavior: contain; }
+}
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-width: 900px) {
+  .sidebar, .info { margin-left: 0; width: min(370px, 49vw); max-height: var(--space); }
+}
+@media (max-width: 375px) {
+  :root { --pitch: calc((var(--rail) - 44px) / 6); }
+  #app #mapTools #helpBtn { position: fixed; top: var(--head); left: var(--edge); }
+}
+@media (max-height: 500px) {
+  #placeSearchHint, #placeResultCount { position: absolute; clip-path: inset(50%); pointer-events: none; }
+}

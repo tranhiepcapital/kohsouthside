@@ -1,0 +1,17 @@
+/* the loudspeaker button and its little slide (switch.js) */
+.sound-box { position: relative; display: inline-grid; place-items: center; }
+.sound-box svg .none { display: none; }
+.sound-box .sound-off svg .none { display: inline; }
+.sound-box .sound-off svg .waves { display: none; }
+.sound-box .sound-off { opacity: 0.72; }
+.sound-box .dive-round, .dive-photo { display: grid; place-items: center; height: 42px; }
+.sound-box .dive-round svg, .dive-photo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sound-pop { position: absolute; top: 100%; right: 50%; transform: translateX(50%); padding: 12px 14px 10px; margin-top: 2px; opacity: 0; visibility: hidden; transition: opacity 0.16s, visibility 0.16s; z-index: 30; background: var(--grain), var(--paper, #efe6d2); border: 1px solid var(--rule, rgba(59, 48, 36, 0.45)); border-radius: 12px; box-shadow: var(--lift, 0 3px 12px rgba(0, 0, 0, 0.3)); }
+.sound-box.open .sound-pop, .sound-box:has(:focus-visible) .sound-pop { opacity: 1; visibility: visible; }
+.sound-pop::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 10px; }
+.sound-pop input { width: 118px; margin: 0; display: block; accent-color: var(--vermilion, #7d2a22); cursor: pointer; }
+@media (max-width: 760px), (pointer: coarse) {
+  .map-tools .sound-pop { top: 50%; right: 100%; transform: translateY(-50%); margin: 0 6px 0 0; }
+  .sound-pop input { width: 150px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .sound-pop { transition: none; } }

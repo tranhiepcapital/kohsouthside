@@ -1,0 +1,90 @@
+/* What people say to the visitor on foot (talk.js, Claude Code, renovation 2026-12): lines over their heads, the talk below, the key to begin. Colours of style.css. */
+.talk { position: fixed; inset: 0; z-index: 7; font-family: var(--font); pointer-events: none; display: none; }
+.walking .talk { display: block; }
+.say { position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: 250px; box-sizing: border-box; padding: 5px 13px 6px; border-radius: 13px; text-align: center; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.5); box-shadow: var(--lift); opacity: 0; will-change: transform; }
+.say b { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.24; }
+.say i { display: block; font-size: 12.5px; line-height: 1.25; opacity: 0.74; }
+.say.loud { border-color: var(--vermilion); }
+.say.loud b { color: var(--vermilion); }
+.talk-box { position: absolute; left: 50%; bottom: 34px; width: min(680px, calc(100vw - 28px)); box-sizing: border-box; padding: 13px 26px 11px; border-radius: 16px; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: var(--rule), var(--lift); opacity: 0; transform: translate(-50%, 14px); transition: opacity 0.25s, transform 0.25s; visibility: hidden; }
+.talk-box.in { opacity: 1; transform: translate(-50%, 0); visibility: visible; pointer-events: auto; cursor: pointer; }
+.talk-box p { margin: 0; }
+.talk-who { font-size: 14.5px; }
+.talk-who b { color: var(--vermilion); font-weight: 600; font-size: 16px; }
+.talk-who span { opacity: 0.72; }
+.talk-box .talk-vi { margin-top: 4px; font-size: 20px; line-height: 1.32; }
+.talk-box .talk-en { margin-top: 2px; font-size: 15.5px; line-height: 1.35; font-style: italic; opacity: 0.78; }
+.talk-box .talk-key { margin-top: 7px; font-size: 13px; opacity: 0.8; text-align: right; }
+.talk-key span { margin: 0 0 0 6px; }
+.talk-key span + kbd { margin-left: 16px; }
+.talk kbd { display: inline-block; min-width: 21px; padding: 1px 5px; box-sizing: border-box; border-radius: 5px; border: 1px solid rgba(59, 48, 36, 0.55); background: var(--paper); font: inherit; font-weight: 600; text-align: center; }
+.talk-ask { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 7px 17px; border-radius: 999px; font: inherit; font-size: 15.5px; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: var(--lift); opacity: 0; transition: opacity 0.18s; visibility: hidden; cursor: pointer; }
+.talk-ask.in { opacity: 1; visibility: visible; pointer-events: auto; }
+.talk-ask span { margin-left: 7px; white-space: pre; }
+/* a guest at a feast (guest.js): the keys, the words of a song, the marks for it, about the custom */
+.guest-bar { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); display: flex; gap: 10px; }
+.at-table .walk-hint { opacity: 0; }
+.at-table .guest-bar { bottom: 22px; }
+.at-table .guest-song { bottom: 78px; }
+.guest-bar .talk-ask { position: static; transform: none; white-space: nowrap; margin: 0; }
+.guest-song { position: absolute; left: 50%; bottom: 132px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 30px); text-align: center; opacity: 0; transition: opacity 0.3s; }
+.guest-song.in { opacity: 1; }
+.guest-song p { margin: 0; }
+.guest-now { font-size: 37px; font-weight: 700; line-height: 1.25; filter: drop-shadow(0 0 1px #10204a) drop-shadow(0 0 1px #10204a) drop-shadow(0 0 1px #10204a) drop-shadow(0 2px 3px rgba(8, 14, 40, 0.75)); }
+.guest-now span { --p: 0%; color: transparent; background: linear-gradient(90deg, #ffd23c var(--p), #ffffff var(--p)); -webkit-background-clip: text; background-clip: text; }
+.guest-count { min-height: 24px; margin: 0 0 2px !important; font-size: 22px; line-height: 24px; letter-spacing: 0.35em; text-indent: 0.35em; color: #ffd23c; text-shadow: 0 0 3px #10204a, 0 0 3px #10204a, 0 1px 4px rgba(8, 14, 40, 0.8); }
+.guest-song.opening .guest-now { color: #ffd23c; }
+.guest-next { font-size: 24px; font-weight: 600; line-height: 1.35; color: #ffffff; opacity: 0.85; text-shadow: 0 0 3px #10204a, 0 0 3px #10204a, 0 1px 4px rgba(8, 14, 40, 0.8); }
+.guest-song .guest-mean { margin-top: 3px; font-size: 15.5px; font-style: italic; color: #fff7e2; text-shadow: 0 0 3px #1a1408, 0 1px 4px rgba(8, 6, 2, 0.9); }
+.guest-score { position: absolute; left: 50%; top: 17%; transform: translate(-50%, 0) scale(0.6); font-size: 118px; font-weight: 800; line-height: 1; text-align: center; color: #ffd23c; text-shadow: 0 0 6px #7a1a10, 0 4px 0 #7a1a10, 0 10px 26px rgba(20, 8, 2, 0.6); opacity: 0; transition: opacity 0.25s, transform 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.guest-score.in { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.guest-score i { display: block; font-size: 25px; font-weight: 700; font-style: normal; letter-spacing: 0.32em; margin: 0 -0.32em 6px 0; color: #ffffff; text-shadow: 0 0 5px #7a1a10, 0 2px 0 #7a1a10; }
+.guest-fact { position: absolute; right: 18px; top: 74px; width: min(430px, calc(100vw - 36px)); max-height: calc(100vh - 190px); overflow: auto; box-sizing: border-box; padding: 15px 24px 12px; border-radius: 16px; color: var(--ink); background: var(--grain), var(--panel); border: 1px solid rgba(59, 48, 36, 0.55); box-shadow: var(--rule), var(--lift); opacity: 0; visibility: hidden; transition: opacity 0.25s; }
+.guest-fact.in { opacity: 1; visibility: visible; pointer-events: auto; }
+.guest-fact h3 { margin: 0 0 6px; font-size: 20px; color: var(--vermilion); font-weight: 600; }
+.guest-fact p { margin: 0; font-size: 16px; line-height: 1.45; }
+.guest-fact .guest-src { margin-top: 9px; font-size: 13px; opacity: 0.85; }
+.guest-fact .guest-src a { color: inherit; }
+.guest-fact .talk-key { margin-top: 8px; font-size: 13px; text-align: right; opacity: 0.8; }
+@media (max-width: 760px) { .guest-bar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); gap: 7px; } .guest-now { font-size: 25px; } .guest-next { font-size: 18px; } .guest-score { font-size: 80px; } }
+@media (pointer: coarse) { .talk kbd { display: none; } .talk-ask { bottom: 120px; font-size: 16px; } .talk-box { bottom: 16px; width: min(560px, calc(100vw - 150px)); padding: 10px 18px; } .talk-box .talk-vi { font-size: 17px; } .talk-box .talk-en { font-size: 14px; } }
+@media (max-width: 760px) { .talk-box { width: calc(100vw - 24px); } .talk-box .talk-vi { font-size: 17.5px; } .say { max-width: 190px; } .say b { font-size: 14px; } }
+
+.talk-key button { border: 0; color: inherit; background: none; font: inherit; padding: 0; cursor: pointer; margin: 0 6px; }
+@media (max-width: 900px), (pointer: coarse), (max-height: 500px) {
+  .talk { --floor: calc(var(--safe-b, 0px) + 10px); --room: calc(100% - var(--safe-l, 0px) - var(--safe-r, 0px) - 20px); }
+  .talk kbd, .talk:has(.talk-ask.in:not(p)) .guest-bar p.talk-ask { display: none; }
+  .talk button { min-width: 44px; min-height: 44px; touch-action: manipulation; }
+  .talk-ask { padding: 7px 16px; }
+  .talk-ask span { margin: 0; white-space: normal; }
+  .talk > .talk-ask, .guest-bar, .talk-box, .guest-song {
+    left: calc(var(--safe-l, 0px) + 10px); right: calc(var(--safe-r, 0px) + 10px);
+    margin: auto; width: max-content; max-width: var(--room); transform: none; bottom: calc(var(--floor) + 52px); z-index: 1;
+  }
+  .say { top: calc(var(--safe-t, 0px) + 48px); }
+  .say i, .guest-fact .guest-src { font-size: 14px; }
+  .guest-bar { justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .guest-bar p.talk-ask { white-space: normal; pointer-events: none; text-align: center; }
+  .at-table .guest-bar, .talk-box { bottom: var(--floor); }
+  .at-table .guest-bar button { padding-inline: 12px; }
+  .at-table .guest-song { bottom: calc(var(--floor) + 52px); }
+  .guest-fact, .talk-box {
+    overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px; z-index: 2;
+    max-height: calc(100dvh - var(--safe-t, 0px) - var(--floor) - 64px);
+  }
+  .talk-box { width: min(560px, var(--room)); }
+  .talk-box.in { transform: none; }
+  .talk-box .talk-en { font-size: 15px; }
+  .talk-box .talk-vi { font-size: 17px; }
+  .guest-fact { top: auto; bottom: var(--floor); right: calc(var(--safe-r, 0px) + 10px); width: min(430px, var(--room)); }
+  .guest-fact .guest-src a { display: block; min-height: 44px; padding: 12px 0; }
+  .talk-box .talk-key, .guest-fact .talk-key { display: flex; gap: 6px; justify-content: flex-end; opacity: 1; font-size: 16px; }
+  .guest-fact .talk-key { float: right; position: sticky; top: 0; margin: 0 0 6px 12px; }
+  .guest-fact h3 { min-height: 44px; display: flex; align-items: center; }
+  .talk-key button { margin: 0; color: var(--paper); background: var(--vermilion); padding: 4px 14px; border-radius: 24px; }
+}
+@media (max-width: 520px) {
+  .at-table .guest-bar { width: var(--room); }
+  .at-table .guest-song { bottom: calc(var(--floor) + 104px); }
+  .at-table .guest-bar button:not(:only-child) { width: calc(50% - 3px); white-space: normal; }
+}

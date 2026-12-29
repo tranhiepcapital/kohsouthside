@@ -1,0 +1,197 @@
+/* Water-stained, sewn along the left margin. */
+.fish-sheet,.fish-hud {
+  --leaf:var(--grain),#efe6d2;
+  --red:#7d2a22;
+  --edge:1px solid #86664396;
+  --left:max(14px,env(safe-area-inset-left));
+  --right:max(14px,env(safe-area-inset-right));
+  --base:max(14px,env(safe-area-inset-bottom));
+  font:18px/1.28 var(--font);
+  color:#3b3024;
+  font-variant-numeric:lining-nums;
+}
+:is(.fish-sheet,.fish-hud) button {
+  color:inherit;
+  font:inherit;
+  background:none;
+  border:0;
+  padding:4px 10px;
+  min-height:44px;
+  min-width:44px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+:is(.fish-sheet,.fish-hud) button:focus-visible {outline:2px solid var(--red);outline-offset:-3px}
+.fish-sheet {
+  width:min(600px,100vw - var(--left) - var(--right));
+  max-height:calc(100dvh - var(--base) - max(14px,env(safe-area-inset-top)));
+  padding:0;
+  border:var(--edge);
+  isolation:isolate;
+  background:linear-gradient(105deg,#7641181a,transparent 25%,#fff5 58%,transparent),var(--leaf);
+  box-shadow:inset 0 0 30px #94551532,0 24px 64px #180d05a1;
+  overscroll-behavior:contain;
+  overflow-wrap:anywhere;
+}
+.fish-sheet::backdrop {background:#20180885}
+.fish-sheet::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 83px 80px at 87% 54px,#ab712307 93%,#8c490c1c 97%,transparent 100%),
+    radial-gradient(ellipse 81px 82px at 87% 54px,transparent 93%,#a767251c 96%,transparent 100%);
+}
+.fish-sheet h2 {margin:0;font:500 clamp(29px,4.5vh,42px)/1.12 var(--font);color:var(--red);outline:none}
+.fish-sheet article {
+  margin:11px;
+  border:var(--edge);
+  outline:1px solid #94733766;
+  outline-offset:3px;
+  padding:20px clamp(12px,4vw,40px);
+  text-align:center;
+}
+.fish-print img,.fish-log img {display:block;object-fit:contain;width:100%;mix-blend-mode:multiply}
+.fish-print img {height:clamp(126px,30dvh,252px)}
+.fish-rule {margin:0 5px 10px;font-size:16px}
+.fish-rule b {font-size:20px;color:var(--red);margin-right:10px}
+.fish-rule small span {white-space:nowrap;width:0;display:flex;justify-content:center;letter-spacing:0}
+.fish-rule div {
+  position:relative;
+  height:14px;
+  border-bottom:1px solid;
+  margin-top:7px;
+  background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 12.5%),
+    repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 2.5%) bottom/100% 6px no-repeat;
+  border-right:1px solid;
+}
+.fish-rule div::before,.fish-rule div::after {content:"";position:absolute;left:0}
+.fish-rule div::before {width:var(--cm);top:0;border-top:4px solid var(--red);border-right:2px solid var(--red);height:100%}
+.fish-rule div::after {left:var(--mark);top:-4px;translate:-50% 0;border:6px solid transparent;border-top:10px solid #b6873a;filter:drop-shadow(0 1px #533615)}
+.fish-rule small {display:flex;justify-content:space-between;margin-top:1px}
+.fish-sheet article section {font-size:16px}
+.fish-sheet article small {letter-spacing:.14em;text-transform:uppercase;color:#715128}
+.fish-sheet p {font-size:19px;line-height:1.3;text-wrap:pretty;margin:12px 0;padding:10px 0;border-block:var(--edge)}
+.fish-sheet em,.fish-sheet strong {display:block;color:var(--red)}
+.fish-sheet em {font-size:18px;rotate:-1deg;margin-top:4px;color:#514948}
+.fish-sheet footer {display:flex;justify-content:center;gap:9px;margin-top:14px}
+.fish-sheet footer button,.fish-tin button {background:#fbf3de;border:1px solid #846139;font-size:17px;border-radius:3px}
+.fish-sheet footer button:first-child {background:var(--red);color:#fff5df;border:1px solid #521d14;box-shadow:inset 0 0 0 2px #7d2a22,inset 0 0 0 3px #dbba7c}
+.fish-sheet button:hover,.fish-tin button:hover {background-color:#b6873a2e}
+.fish-sheet footer button:first-child:hover {background-color:#96352c}
+.fish-sheet.fish-log {
+  width:min(1050px,100vw - var(--left) - var(--right));
+  height:min(760px,100dvh - 32px);
+  padding:14px 22px 16px 48px;
+  box-shadow:inset 20px 0 21px -16px #4f3416aa,2px 2px #bb9c6c,4px 4px #ece0c5,0 0 0 8px #564025,0 15px 55px #170d04aa;
+}
+.fish-log[open] {display:flex;flex-direction:column}
+.fish-log::after {
+  content:"";position:absolute;inset:0 auto 0 0;width:34px;border-right:1px solid #993c3155;
+  background:linear-gradient(175deg,transparent 44%,#6f4d23 45%,#e1c690 47%,#926a3b 49%,#422f1b 51%,transparent 52%) 0 0/20px 82px repeat-y,
+    radial-gradient(circle at 18px 46%,#412816 4px,#b39463 5px,transparent 7px) 0 0/28px 82px repeat-y;
+}
+.fish-log header,.fish-log nav {display:flex;align-items:center;gap:12px}
+.fish-log header i {margin-left:auto;white-space:nowrap}
+.fish-log header button {font-size:28px}
+.fish-log nav {border-bottom:3px double #86664399;color:var(--red)}
+.fish-log nav [aria-pressed] {box-shadow:inset 0 -3px currentColor;font-weight:600}
+.fish-log section {overflow:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;scrollbar-width:thin;display:grid;grid-template-columns:repeat(2,1fr);column-gap:22px;flex:1 1 0}
+.fish-log section button {scroll-snap-align:start;padding:5px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid #6e83785e;min-height:74px}
+.fish-log section :is(img,svg) {width:28%;height:60px;flex:none}
+.fish-log svg {stroke:#705539;stroke-width:1.3;fill:none;stroke-dasharray:4 2}
+.fish-log small {display:block;font:italic 16px/1.18 var(--font);color:#635038}
+.fish-log .fish-drawer {grid-template-columns:repeat(5,1fr);gap:0;background:#b6873a0d}
+.fish-log .fish-drawer button {flex-direction:column;justify-content:center;text-align:center;border:1px solid #906b3936;min-height:178px}
+.fish-drawer button :is(img,svg) {width:90%;height:98px;rotate:-6deg}
+.fish-drawer button:nth-child(even) :is(img,svg) {rotate:5deg}
+@media(max-width:850px) {
+  .fish-log section {grid-template-columns:1fr}
+  .fish-log .fish-drawer {grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:600px) {
+  .fish-sheet.fish-log {padding:6px 9px 6px 29px;font-size:17px}
+  .fish-log::after {width:23px}
+  .fish-log header {gap:4px}
+  .fish-log header h2 {font-size:26px}
+  .fish-log .fish-drawer {grid-template-columns:repeat(2,1fr)}
+  .fish-log section button {gap:7px}
+  .fish-log small {font-size:15px}
+}
+@media(max-height:750px),(max-width:600px) {
+  .fish-sheet article {padding:12px 14px}
+  .fish-sheet p {font-size:17px;margin:7px 0;padding:7px 0}
+  .fish-sheet footer {margin-top:8px}
+  .fish-sheet article section {font-size:15px}
+  .fish-rule {font-size:14px;margin-bottom:4px}
+  .fish-print img {height:min(40vw,26dvh)}
+}
+@media(max-height:560px) and (min-width:650px) {
+  .fish-sheet article {display:grid;grid-template-columns:45% 1fr;gap:20px;align-items:center}
+  .fish-sheet:not(.fish-log) {width:min(930px,100vw - var(--left) - var(--right))}
+  .fish-print img {height:46dvh}
+  .fish-log section {grid-template-columns:repeat(2,1fr)}
+}
+
+.fish-hud {position:fixed;inset:0;pointer-events:none;z-index:40;user-select:none;-webkit-user-select:none}
+.fish-hud [hidden] {display:none!important}
+.fish-hud :is(button,.fish-pad,output) {pointer-events:auto;position:absolute;touch-action:none;-webkit-tap-highlight-color:transparent}
+.fish-hud :is(.fish-act,.fish-bar,output) {background:var(--leaf);border:1px solid;box-shadow:0 3px 14px #21130560,inset 0 0 0 3px #efe6d2,inset 0 0 0 4px #b6873a}
+.fish-hud .fish-act {width:76px;height:76px;border-radius:50%;right:var(--right);bottom:var(--base);padding:3px}
+.fish-act svg {width:100%;display:block}
+.fish-act span {position:absolute;right:80px;white-space:nowrap;top:18px;background:var(--leaf);padding:7px 12px;border-radius:3px;box-shadow:0 2px 10px #25160866}
+.fish-act span::before {content:"E";font-size:15px;border:1px solid;padding:0 4px;margin-right:8px}
+.fish-hud .fish-bar,.fish-hud output {left:50%;translate:-50% 0;text-align:center}
+.fish-hud .fish-bar {bottom:max(110px,19%);padding:9px 16px;width:min(560px,100vw - var(--left) - var(--right));border-radius:5px}
+.fish-bar>svg {width:100%;display:block}
+.fish-bar g svg {fill:currentColor;stroke-width:2}
+.fish-bar span {display:block;color:var(--red);font-weight:600}
+.fish-hud output {top:24%;padding:9px 14px;pointer-events:none}
+.fish-hud output:empty {display:none}
+.fish-tin {position:absolute;bottom:var(--base);left:var(--left)}
+.fish-hud .fish-tin button {position:static;border-radius:40%;background:var(--leaf);box-shadow:inset 0 0 0 3px #ac875357,0 2px 8px #28140266}
+.fish-tin div {position:absolute;bottom:82px;width:216px;display:grid;grid-template-columns:1fr 1fr}
+.fish-hud .fish-tin div button {border-radius:3px}
+@media(any-pointer:coarse),(max-width:900px) {
+  .fish-pad {inset:50% 0 0}
+  .fish-act span::before {display:none}
+  .fish-hud .fish-bar {bottom:50%}
+  .fish-hud output {top:10%}
+}
+@media(max-height:560px) {
+  .fish-hud .fish-bar {bottom:48%;width:min(490px,90vw)}
+  .fish-hud output {top:53%}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .fish-sheet[open] {animation:fish-rise .23s ease-out}
+  @keyframes fish-rise {from {translate:0 24px;opacity:.25}}
+}
+
+.fish-print svg {width:95%;stroke:#795c3b;stroke-width:1;stroke-dasharray:3 2;fill:none}
+
+.fish-log section {min-height:0;container-type:size}
+.fish-log section button {min-height:72px}
+.fish-log .fish-list {grid-auto-rows:minmax(min-content,1fr)}
+.fish-log .fish-drawer {grid-auto-rows:minmax(min-content,1fr)}
+.fish-log .fish-list svg {transform:scaleX(-1)}
+.fish-tin>button {max-width:112px}
+@media(max-width:600px) {
+ .fish-log .fish-list button {min-height:max(72px,14.28cqh)}
+ .fish-log .fish-drawer button {min-height:max(176px,33.33cqh)}
+ .fish-act span {font-size:16px}
+}
+@media(max-height:560px) {
+ .fish-log .fish-list {grid-auto-rows:minmax(78px,33.33334%)}
+ .fish-log .fish-drawer {grid-auto-rows:auto}
+ .fish-log .fish-drawer button {min-height:100cqh}
+ .fish-log .fish-drawer button :is(img,svg) {height:75px}
+}
+
+@media(max-width:600px) and (max-height:700px) {
+ .fish-log .fish-list button {min-height:max(72px,16.66cqh)}
+ .fish-log .fish-drawer button {min-height:max(178px,50cqh)}
+}
+
+/* In the map (angler.js): the round button leaves the line with the map's sources free, "get up" and "fishing book" lie above the field for the finger, a photograph shows nothing of all this. */
+.fish-hud .fish-act {bottom:calc(var(--base) + 21px)}
+#app.fishing .asks-page {z-index:41}
+.photo-on .fish-hud {display:none}
+@media (any-pointer:coarse),(max-width:900px) { .fish-pad {inset:calc(env(safe-area-inset-top) + 64px) 0 0} }
+@media (max-width:600px) { .fish-act span {right:0;top:-42px} .fish-tin div {bottom:106px} }

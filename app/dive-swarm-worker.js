@@ -1,0 +1,2 @@
+import"./quick.js";
+import{STEP,School}from"./chunk-PSCW42EP.js";import"./chunk-HHO2MRZ4.js";var S=null;onmessage=({data:m})=>{if(m.make){S=new School(m.make),postMessage({ready:!0,n:S.n,grid:[S.nx,S.nz]});return}if(S&&(m.keep&&S.setKeep(m.keep),m.eye&&(S.eye=m.eye),m.scare&&(S.scare=m.scare),m.guests&&(S.guests=m.guests),m.out)){let t0=performance.now();for(let i=0;i<m.steps;i++)S.step(m.dt||STEP);S.write(m.out),m.shade&&S.writeShade(m.shade),postMessage({out:m.out,shade:m.shade,steps:m.steps,ms:performance.now()-t0},m.shade?[m.out.buffer,m.shade.buffer]:[m.out.buffer])}};
